@@ -1,5 +1,6 @@
 from pydantic import BaseModel, EmailStr
 from datetime import datetime
+from typing import Optional
 
 class UserBase(BaseModel):
     email: EmailStr
@@ -8,8 +9,8 @@ class UserCreate(UserBase):
     password: str
 
 class UserUpdate(UserBase):
-    password: str | None = None
-    is_active: bool | None = None
+    password: Optional[str] = None
+    is_active: Optional[bool] = None
 
 class User(UserBase):
     id: int
