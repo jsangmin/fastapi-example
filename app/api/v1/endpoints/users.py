@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.models.user import User as UserModel
 from app.schemas.user import User as UserSchema, UserCreate, UserUpdate
+from app.core.security import get_password_hash
 
 router = APIRouter()
 
@@ -13,10 +14,10 @@ def create_user(user: UserCreate, db: Session = Depends(get_db)):
     if db_user:
         raise HTTPException(status_code=400, detail="Email already registered")
     
-    # In a real app, you should hash the password here
-    fake_hashed_password = user.password + "notreallyhashed"
+    # Hash the password
+    hashed_password = get_password_hash(user.password)
     
-    db_user = UserModel(email=user.email, hashed_password=fake_hashed_password)
+    db_user = UserModel(email=user.email, hashed_password=hashed_password)
     db.add(db_user)
     db.commit()
     db.refresh(db_user)
@@ -43,8 +44,7 @@ def update_user(user_id: int, user_update: UserUpdate, db: Session = Depends(get
     update_data = user_update.model_dump(exclude_unset=True)
     for key, value in update_data.items():
         if key == "password":
-             # In a real app, hash the password
-             setattr(db_user, "hashed_password", value + "notreallyhashed")
+             setattr(db_user, "hashed_password", get_password_hash(value))
         else:
             setattr(db_user, key, value)
 
